@@ -33,6 +33,7 @@ CLIENTS = {'control-widget': 'widgets/ControlWidget.swift',
            'scroll': 'mobile/ScrollUpdates.swift', 'animation': 'mobile/AnimationCompletion.swift', 'scene': 'mobile/SceneChanges.swift', 'traits': 'mobile/TraitChanges.swift',
            'older-section': 'mobile/OlderSection.swift',
            'section': 'mobile/ExpandedSection.swift', 'encore-section': 'mobile/ExpandedSection.swift',
+           'pack-witness': 'runtime/PackWitness.swift', 'cached-pack-witness': 'runtime/PackWitness.swift',
            'async-errors': 'mobile/AsyncErrors.swift', 'sort-paths': 'mobile/SortPaths.swift',
            'set-attributes': 'mobile/SetAttributes.swift',
            'url-parts': 'mobile/URLParts.swift', 'system-url-parts': 'mobile/URLParts.swift',
@@ -90,7 +91,8 @@ def build(work, name, sdk, symbols, link):
                 '-F', support / 'System/Library/Frameworks', '-I', support / 'usr/include',
                 '-Wno-unguarded-availability-new', '-Wno-availability', '-fobjc-arc', '-fblocks', '-O2', '-c', ROOT / 'tests' / CLIENTS[name], '-o', obj], check=True)
     else:
-        sp.run([*cc, '-O', '-whole-module-optimization', '-parse-as-library', '-Xfrontend',
+        flags = ['-Xfrontend', '-disable-preallocated-instantiation-caches'] if name == 'pack-witness' else []
+        sp.run([*cc, *flags, '-O', '-whole-module-optimization', '-parse-as-library', '-Xfrontend',
                 '-disable-concrete-type-metadata-mangled-name-accessors', '-emit-object',
                 ROOT / 'tests' / CLIENTS[name], '-o', obj], check=True)
     imports = lines('nm', '-ju', obj)
@@ -168,8 +170,15 @@ def build(work, name, sdk, symbols, link):
         for part in ('14contentMargins', '19containerBackground', 'SelectionBehaviorV10continuous'):
             if not any(part in s for s in selected):
                 raise ValueError('Expected the client to use ' + part)
+    if name in ('pack-witness', 'cached-pack-witness'):
+        # As in forced.txt, both calls must go through the compatibility library.
+        runtime = {'_swift_getGenericMetadata', '_swift_getWitnessTable'}
+        if not runtime <= imports:
+            raise ValueError(f'Missing pack runtime calls: {runtime - imports}')
+        selected.update(runtime)
     if name == 'async-errors':
-        for part in ('Scs8IteratorV4next9isolation', 'Scg8IteratorV4next9isolation'):
+        for part in ('Scs8IteratorV4next9isolation', 'Scg8IteratorV4next9isolation',
+                     'AsyncDropFirstSequenceV8IteratorV4next9isolation'):
             if not any(part in s for s in selected):
                 raise ValueError('Expected the client to call ' + part)
     if name in ('observed', 'lazy-lifetime'):

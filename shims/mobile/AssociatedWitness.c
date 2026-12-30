@@ -1,5 +1,5 @@
 // Swift 6 added the `Failure` associated type (and `Failure: Error`) to
-// AsyncSequence and AsyncIteratorProtocol. iOS 16's libswift_Concurrency
+// AsyncSequence and AsyncIteratorProtocol. The older libswift_Concurrency
 // predates both requirements, so a rewritten client weak-links their
 // requirement descriptors to NULL. The runtime already skips NULL
 // descriptors when it instantiates resilient witness tables, but a client
@@ -9,9 +9,9 @@
 //
 // The rewriter routes clients' runtime imports through these wrappers
 // (shims/mobile/forced.txt). Every call passes through unchanged except a
-// NULL associated-type/conformance requirement on those two protocols,
+// missing associated-type/conformance requirement on those two protocols,
 // which resolves to `any Error` and its self-conformance. That is the
-// widest correct answer: iOS 16 iterators throw untyped `any Error`.
+// widest correct answer: the older next() throws untyped `any Error`.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -31,6 +31,7 @@ typedef const void *(*MangledNameFn)(const char *, size_t, const void *,
 extern const char sequenceBase __asm__("_$sSciTL");
 extern const char iteratorBase __asm__("_$sScITL");
 extern const char errorSelfConformance __asm__("_$ss5ErrorWS");
+extern const struct mach_header_64 _mh_dylib_header;
 
 static void *swiftCore(void) {
     static void *handle;
@@ -39,7 +40,12 @@ static void *swiftCore(void) {
     return handle;
 }
 
-static int failureRequirement(const void *base) {
+static int failureRequirement(const void *base, const void *requirement) {
+    // Descriptors.s exports absolute zero. For references inside this same
+    // dylib, ld64-609 can fold the GOT load into ADRP/ADD to offset zero
+    // (the image header). Neither address is a real protocol requirement.
+    if (requirement && requirement != &_mh_dylib_header)
+        return 0;
     return base == &sequenceBase || base == &iteratorBase;
 }
 
@@ -57,7 +63,7 @@ __attribute__((visibility("default")))
 MetadataResponse swift_getAssociatedTypeWitness(size_t request, void *table,
                                                 const void *type, const void *base,
                                                 const void *requirement) {
-    if (!requirement && failureRequirement(base)) {
+    if (failureRequirement(base, requirement)) {
         const void *error = anyError();
         if (error)
             return (MetadataResponse){error, 0};
@@ -79,7 +85,7 @@ __attribute__((visibility("default")))
 const void *swift_getAssociatedConformanceWitness(void *table, const void *type,
                                                   const void *associated, const void *base,
                                                   const void *requirement) {
-    if (!requirement && failureRequirement(base))
+    if (failureRequirement(base, requirement))
         return &errorSelfConformance;
     static ConformanceWitnessFn original;
     if (!original)

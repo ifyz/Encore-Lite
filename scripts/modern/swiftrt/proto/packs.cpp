@@ -34,6 +34,10 @@
 
 using namespace swift;
 
+#ifdef ENCORE_IOS15
+extern "C" int32_t encore_witness_cache(const int32_t *field, size_t size);
+#endif
+
 // Zeroed, permanent metadata memory.
 static void *encoreAllocMetadata(size_t size, size_t align) {
   void *p = nullptr;
@@ -302,6 +306,14 @@ void straightenConformance(const int32_t *descriptor) {
     bool number = (witnesses && i == 0) || (pattern && i == witnesses);
     moved[i] = number || !from[i] ? from[i] : from[i] + shift;
   }
+#ifdef ENCORE_IOS15
+  // New compilers can omit PrivateData and use a global cache. iOS 15
+  // dereferences it unconditionally. encore_give_caches leaves pack records
+  // to us: the relative pointer is based at its final position after the move.
+  const size_t cache = witnesses + offsetof(GenericWitnessTable, PrivateData) / sizeof(int32_t);
+  if (pattern && !from[cache])
+    moved[cache] = encore_witness_cache(to + cache, sizeof(GenericWitnessTable::PrivateDataType));
+#endif
   if (count) writeImage(to, moved, count * sizeof(int32_t));
   free(moved);
   flags &= 0x00ffffff;

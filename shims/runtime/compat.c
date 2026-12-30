@@ -178,6 +178,20 @@ static char *enc_alloc_near(const void *near, size_t size) {
     return NULL;
 }
 
+#ifdef ENCORE_IOS15
+// A generic witness table uses a signed relative pointer to a private, initially
+// empty cache. The same arenas as for mangled names keep it in range for life.
+__attribute__((visibility("hidden")))
+int32_t encore_witness_cache(const int32_t *field, size_t size) {
+    pthread_mutex_lock(&g_mangle_mu);
+    char *cache = enc_alloc_near(field, size);
+    pthread_mutex_unlock(&g_mangle_mu);
+    if (!cache) return 0;
+    memset(cache, 0, size);
+    return (int32_t)((intptr_t)cache - (intptr_t)field);
+}
+#endif
+
 // Objective-C runtime name of the protocol behind a 0x0c reference at `ref`
 // (the 4 operand bytes): rel32 -> rel32 -> __objc_protorefs slot -> protocol_t.
 static const char *enc_objc_protocol_name(const char *ref) {
