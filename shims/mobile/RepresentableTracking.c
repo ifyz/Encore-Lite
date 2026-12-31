@@ -53,6 +53,48 @@ bool encoreRepresentableSlots(bool controller, intptr_t *update, intptr_t *disma
 }
 
 #ifdef ENCORE_IOS15
+#include <CoreFoundation/CoreFoundation.h>
+
+// Creating Dot’s header can clear the parent subgraph before SwiftUI finishes
+// making the representable. Restore only a live parent if no graph took its place.
+typedef void *(*ControllerFactory)(const void *, const void *, const void *, void * __attribute__((swift_context))) __attribute__((swiftcall));
+extern void encoreRouteHeaderTouches(void *controller);
+static ControllerFactory headerFactory;
+static CFTypeRef (*currentSubgraph)(void);
+static bool (*validSubgraph)(CFTypeRef);
+static void (*setSubgraph)(CFTypeRef);
+
+static void * __attribute__((swiftcall)) makeHeader(const void *context, const void *type, const void *table,
+                                                    void *view __attribute__((swift_context))) {
+    CFTypeRef parent = currentSubgraph();
+    if (parent) CFRetain(parent);
+    void *controller = headerFactory(context, type, table, view);
+    if (parent) {
+        if (!currentSubgraph() && validSubgraph(parent)) setSubgraph(parent);
+        CFRelease(parent);
+    }
+    encoreRouteHeaderTouches(controller);
+    return controller;
+}
+
+__attribute__((visibility("hidden"))) void encorePreserveHeaderGraph(const void **table) {
+    if (!found[1].base || !found[1].update) return;
+    if (!headerFactory) {
+        currentSubgraph = dlsym(RTLD_DEFAULT, "AGSubgraphGetCurrent");
+        validSubgraph = dlsym(RTLD_DEFAULT, "AGSubgraphIsValid");
+        setSubgraph = dlsym(RTLD_DEFAULT, "AGSubgraphSetCurrent");
+        if (!currentSubgraph || !validSubgraph || !setSubgraph) return;
+    }
+    const char *make = dlsym(RTLD_DEFAULT, CONTROLLER "P04makecD07context0cD4TypeQzAA0cdE7ContextVyxG_tFTq");
+    if (!make || make + 8 != found[1].update) return;
+    intptr_t offset = make - (const char *)found[1].base;
+    if (offset <= 0 || offset % 8) return;
+    const void **slot = table + offset / 8;
+    if (!*slot || (headerFactory && *slot != (const void *)headerFactory)) return;
+    if (!headerFactory) headerFactory = (ControllerFactory)*slot;
+    *slot = (const void *)makeHeader;
+}
+
 // sizeThatFits(_:uiView:context:) came with iOS 16: iOS 15's protocol has no place for it, and its runtime leaves the program's out of
 // the table. The conformance still has it, as the first of its functions that is for a requirement iOS 15 does not know (the other is
 // _layoutOptions). What iOS 15 asks instead is _overrideSizeThatFits, whose place in the table this also gives.

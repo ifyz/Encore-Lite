@@ -24,6 +24,8 @@ private func representableSizeSlot(_ size: UnsafeMutablePointer<Int>, _ fitted: 
 
 #if ENCORE_IOS15
 @_silgen_name("encoreUsesTrackedRefresh") func usesTrackedRefresh() -> Bool
+@_silgen_name("encoreDismantleHeader") private func dismantleHeader(_ controller: UIViewController)
+@_silgen_name("encorePreserveHeaderGraph") private func preserveHeaderGraph(_ table: WitnessTable)
 @_silgen_name("encoreRepresentableOverride")
 private func representableOverride(_ table: WitnessTable, _ slot: UnsafeMutablePointer<Int>, _ size: UnsafeMutablePointer<UnsafeRawPointer?>,
                                    _ tracked: UnsafeMutablePointer<UnsafeRawPointer?>) -> Bool
@@ -34,6 +36,7 @@ private struct Original {
     var size, override: UnsafeRawPointer?
     #if ENCORE_IOS15
     var fitted = false
+    var dotHeader = false
     #endif
 }
 private let lock = NSLock()
@@ -50,7 +53,8 @@ private func original(_ table: WitnessTable) -> Original? {
 // The names are without type parameters: this one is generic over its model.
 private let fittedViews: Set<String> = ["ChatGPTMessageInput.MessageInputUITextViewRepresentable"]
 
-private func track(_ table: WitnessTable, controller: Bool, fitted: Bool = false) {
+private func track(_ table: WitnessTable, controllerType: Any.Type? = nil, fitted: Bool = false) {
+    let controller = controllerType != nil
     lock.lock(); defer { lock.unlock() }
     guard originals[UnsafeRawPointer(table)] == nil else { return }
     var update = 0, dismantle = 0, tracked: (UnsafeRawPointer?, UnsafeRawPointer?) = (nil, nil), image = Dl_info()
@@ -66,6 +70,11 @@ private func track(_ table: WitnessTable, controller: Bool, fitted: Bool = false
         table[size] = replacement
     }
     #if ENCORE_IOS15
+    if let controllerType, usesTrackedRefresh(),
+       String(describing: controllerType).prefix(while: { $0 != "<" }) == "ChatGPTCalpicoTibroHeaderHost" {
+        saved.dotHeader = true
+        preserveHeaderGraph(table)
+    }
     var measured: UnsafeRawPointer?
     if !controller, representableOverride(table, &size, &measured, &replacement) {
         (saved.size, saved.override) = (measured, table[size])
@@ -133,7 +142,7 @@ extension UIViewRepresentable {
     private static func originalMake(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs
     @_silgen_name("encoreTrackedViewMake")
     public static func encoreMake(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
-        track(table, controller: false, fitted: fittedViews.contains(String(String(reflecting: Self.self).prefix { $0 != "<" })))
+        track(table, fitted: fittedViews.contains(String(String(reflecting: Self.self).prefix { $0 != "<" })))
         return originalMake(view: view, inputs: inputs)
     }
 
@@ -221,7 +230,7 @@ extension UIViewControllerRepresentable {
     private static func originalMake(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs
     @_silgen_name("encoreTrackedControllerMake")
     public static func encoreMake(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
-        track(table, controller: true)
+        track(table, controllerType: Self.self)
         return originalMake(view: view, inputs: inputs)
     }
 
@@ -246,6 +255,9 @@ extension UIViewControllerRepresentable {
     @_silgen_name("encoreTrackedControllerDismantle")
     @MainActor public static func encoreDismantle(_ controller: UIViewControllerType, coordinator: Coordinator) {
         guard let original = original(table) else { return }
+        #if ENCORE_IOS15
+        if original.dotHeader { dismantleHeader(controller) }
+        #endif
         LastUpdate.of(controller, table).stop()
         setTarget(original.dismantle)
         originalDismantle(controller, coordinator: coordinator)

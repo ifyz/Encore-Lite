@@ -270,7 +270,7 @@ def compile_objects(work, modern=False, ios15=False):
             c('../older15/runtime/SettledValue.c', cdesk, False)
             c('../older15/runtime/StrictTables.c', cdesk, False)
             c('../older15/frameworks/PathShapes15.c', cdesk, False)
-            for source in ('EditMenu15.m', 'Classes15.m', 'Methods15.m'):
+            for source in ('EditMenu15.m', 'Classes15.m', 'Methods15.m', 'ChatGPTHeader15.m'):
                 c('../older15/uikit/' + source)
             module('EncoreStoreValue', ROOT / 'shims/older15/frameworks/stub/StoreValue.swift', 'StoreKit')
             for source, abi in (('StoreKit15', 'StoreKit'), ('StoreValue15', 'StoreKit'), ('Hashing15', 'CoreMedia'), ('AVFoundation15', 'AVFoundation'), ('FileTypes15', 'UniformTypeIdentifiers'), ('Compression15', 'Compression'), ('UIKit15', 'UIKit'), ('Paths15', 'CoreGraphics'), ('FamilyFilter', None)):
