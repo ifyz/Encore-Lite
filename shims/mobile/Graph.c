@@ -8,10 +8,31 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <time.h>
 
 // Diagnostic: /private/var/tmp/encore-log-observation also records how each refresh went.
+static int observationLogging(void) {
+    const char *flag = "/private/var/tmp/encore-log-observation";
+#ifdef ENCORE_IOS15
+    extern _Bool encoreUsesTrackedRefresh(void);
+    if (!encoreUsesTrackedRefresh()) return access(flag, F_OK) == 0;
+    // Called on the main thread. Share the filesystem check across a frame of
+    // reader updates while still noticing changes to the diagnostic switch.
+    static uint64_t nextCheck;
+    static int enabled;
+    uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    if (now >= nextCheck) {
+        enabled = access(flag, F_OK) == 0;
+        nextCheck = now + 16000000;
+    }
+    return enabled;
+#else
+    return access(flag, F_OK) == 0;
+#endif
+}
+
 static void refreshLog(const char *fmt, uint64_t a, uint64_t b, uint64_t c) {
-    if (access("/private/var/tmp/encore-log-observation", F_OK)) return;
+    if (!observationLogging()) return;
     FILE *f = fopen("/private/var/tmp/encore-observation.txt", "a");
     if (!f) return;
     fprintf(f, fmt, (unsigned long long)a, (unsigned long long)b, (unsigned long long)c);
@@ -24,7 +45,7 @@ static AttributeInfo (*attributeInfo)(uint32_t);
 
 // The Swift type of the rule behind an attribute, for the log.
 static void typeLog(uint32_t attr) {
-    if (access("/private/var/tmp/encore-log-observation", F_OK)) return;
+    if (!observationLogging()) return;
     CFStringRef (*describe)(const void *) = dlsym(RTLD_DEFAULT, "AGTypeDescription");
     FILE *f = fopen("/private/var/tmp/encore-observation.txt", "a");
     if (!f) return;

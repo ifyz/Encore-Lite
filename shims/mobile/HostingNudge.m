@@ -14,6 +14,8 @@
 #import <string.h>
 #include "ChatGPT1571.h"
 #include "HostingPasses.h"
+#include "HostingLayout.h"
+#import <QuartzCore/QuartzCore.h>
 
 // A window can become visible before its scene is listed in connectedScenes.
 // Track these weakly so a detached host never keeps its controller alive.
@@ -27,24 +29,28 @@ __attribute__((constructor)) static void observeWindows(void) {
         }];
 }
 
-static void markHostingViews(UIView *view, int depth) {
+static void markHostingViews(UIView *view, int depth, BOOL visibleOnly) {
+    if (visibleOnly && (view.hidden || view.alpha < 0.01)) return;
     if (depth > 64) return;
     const char *name = object_getClassName(view);
     if (strstr(name, "HostingView")) {
         [view setNeedsLayout];
     }
-    for (UIView *child in view.subviews) markHostingViews(child, depth + 1);
+    for (UIView *child in view.subviews) markHostingViews(child, depth + 1, visibleOnly);
 }
 
+static CFTimeInterval lastPass;
 static void nudgeAll(void) {
+    lastPass = CACurrentMediaTime();
     NSMutableSet<UIWindow *> *windows = [NSMutableSet set];
     for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
         if ([scene isKindOfClass:UIWindowScene.class])
             [windows addObjectsFromArray:((UIWindowScene *)scene).windows];
     }
     if (visibleWindows) [windows addObjectsFromArray:visibleWindows.allObjects];
+    UIWindow *threadWindow = encoreActiveTranscript().window;
     for (UIWindow *window in windows) {
-        if (!window.isHidden) markHostingViews(window, 0);
+        if (!window.isHidden) markHostingViews(window, 0, window == threadWindow);
     }
 }
 
@@ -58,5 +64,21 @@ __attribute__((visibility("hidden"))) bool encoreUsesTrackedRefresh(void) {
 }
 
 void encoreNudgeHostingViews(void) {
-    scheduleHostingPasses(encoreUsesTrackedRefresh(), nudgeAll);
+    static BOOL queued;
+    UIScrollView *list = encoreActiveTranscript();
+    if (!list.window) {
+        scheduleHostingPasses(encoreUsesTrackedRefresh(), nudgeAll);
+        return;
+    }
+    if (queued) return;
+    // Reader invalidations can arrive in bursts while the transcript streams.
+    // Coalesce the extra window walk, leaving UIKit’s scroll updates synchronous.
+    BOOL moving = list.tracking || list.dragging || list.decelerating;
+    CFTimeInterval interval = moving ? 0.096 : 0.064;
+    CFTimeInterval delay = MAX(0, lastPass + interval - CACurrentMediaTime());
+    queued = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        queued = NO;
+        nudgeAll();
+    });
 }

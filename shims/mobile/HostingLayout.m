@@ -2,7 +2,7 @@
 // commit hundreds of times. Let UIKit make progress, then carry outstanding
 // requests to the next frame. Allow extra passes for size changes, but an
 // alternating pair of proposed sizes must not restart the budget indefinitely.
-#import <UIKit/UIKit.h>
+#import "HostingLayout.h"
 #import <objc/runtime.h>
 
 @interface EncoreHostPasses : NSObject {
@@ -12,6 +12,8 @@
     BOOL pending;
     Class wrapper;
     BOOL root;
+@package
+    BOOL inLayout, retry, replayed;
 }
 @end
 @implementation EncoreHostPasses
@@ -21,6 +23,19 @@
 // full sets for remeasurement before yielding to the main queue.
 enum { stableLimit = 4, frameLimit = 3 * stableLimit };
 static char passesKey, classKey, sceneKey;
+
+// Keep the narrower budget local to the window displaying the transcript.
+// The collection view can go away before the next scheduled pass.
+static __weak UIScrollView *activeTranscript;
+
+void encoreSetTranscript(UIScrollView *view, BOOL active) {
+    if (active) activeTranscript = view;
+    else if (activeTranscript == view) activeTranscript = nil;
+}
+
+UIScrollView *encoreActiveTranscript(void) {
+    return activeTranscript;
+}
 
 // A second full-window host can inherit the concrete root's methods.
 // Exclude embedded controls and windows in unrelated scenes.
@@ -49,7 +64,11 @@ static void wrapHostMethod(Class cls, SEL selector, BOOL isLayout) {
         }
         // A separately registered subclass can call its wrapped superclass.
         // Count the pass only at the first wrapper for this instance.
-        if (state && state->wrapper == cls) {
+        BOOL outer = state && state->wrapper == cls;
+        UIWindow *window = outer ? activeTranscript.window : nil;
+        BOOL transcript = window && window == view.window;
+        if (outer) {
+            NSUInteger limit = transcript ? 1 : stableLimit;
             CGSize size = view.bounds.size;
             if (isLayout) {
                 if (!state->total) {
@@ -59,7 +78,12 @@ static void wrapHostMethod(Class cls, SEL selector, BOOL isLayout) {
                         state->pending = NO;
                         state->total = 0;
                         state->passes = 0;
-                        if (pending) [host setNeedsLayout];
+                        BOOL retry = state->retry && !pending;
+                        state->retry = NO;
+                        if (pending || retry) {
+                            [host setNeedsLayout];
+                            state->replayed = retry;
+                        }
                     });
                 }
                 if (state->total >= frameLimit) {
@@ -67,22 +91,47 @@ static void wrapHostMethod(Class cls, SEL selector, BOOL isLayout) {
                     return;
                 }
                 if (!CGSizeEqualToSize(size, state->size)) {
+                    state->replayed = NO;
                     state->size = size;
                     state->passes = 0;
                 }
-                if (state->passes >= stableLimit) {
-                    state->pending = YES;
+                if (state->passes >= limit) {
+                    // A redundant direct layout may be a side effect of
+                    // replaying the previous pass. Don't keep it alive.
+                    if (transcript) {
+                        if (!state->replayed) state->retry = YES;
+                    } else {
+                        state->pending = YES;
+                    }
                     return;
                 }
                 state->passes++;
                 state->total++;
             } else if (state->total >= frameLimit ||
-                       (state->passes >= stableLimit && CGSizeEqualToSize(size, state->size))) {
-                state->pending = YES;
+                       (state->passes >= limit && CGSizeEqualToSize(size, state->size))) {
+                // A layout can mark itself dirty indefinitely. Allow one
+                // follow-up. External requests always get their own pass.
+                if (transcript && state->inLayout && CGSizeEqualToSize(size, state->size)) {
+                    if (!state->replayed) state->retry = YES;
+                } else {
+                    state->pending = YES;
+                }
                 return;
+            } else {
+                state->replayed = NO;
             }
         }
-        original(view, selector);
+        if (!transcript || !isLayout) {
+            original(view, selector);
+            return;
+        }
+        BOOL previous = state->inLayout;
+        state->inLayout = YES;
+        @try {
+            original(view, selector);
+        } @finally {
+            state->inLayout = previous;
+        }
     });
     // Add inherited methods on this concrete class only. Replacing a
     // superclass implementation would affect unrelated UIKit views.
