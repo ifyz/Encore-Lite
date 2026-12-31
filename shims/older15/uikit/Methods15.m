@@ -6,6 +6,7 @@
 #import <objc/message.h>
 #import <objc/runtime.h>
 #import "AttachmentViews15.h"
+#import "FeedSeparator15.h"
 #import "HapticPattern15.h"
 #include <dlfcn.h>
 #include <pthread.h>
@@ -279,6 +280,7 @@ static void installViews(void) {
     add("UITextView", "textLayoutManager", ^id(UITextView *self) { return newerManagerForView(self); }, "@@:", NO);
     olderTextEngine();
     installAttachmentViews15(newerManagerForView);
+    installFeedSeparators15();
     add("UIImage", "animationRepeatCount", ^NSInteger(id self) { return 0; }, "q@:", NO);
 }
 
