@@ -23,12 +23,19 @@ private func representableSizeSlot(_ size: UnsafeMutablePointer<Int>, _ fitted: 
 @_silgen_name("encoreSetRepresentableTarget") private func setTarget(_ function: UnsafeRawPointer?)
 
 #if ENCORE_IOS15
+@_silgen_name("encoreUsesTrackedRefresh") func usesTrackedRefresh() -> Bool
 @_silgen_name("encoreRepresentableOverride")
 private func representableOverride(_ table: WitnessTable, _ slot: UnsafeMutablePointer<Int>, _ size: UnsafeMutablePointer<UnsafeRawPointer?>,
                                    _ tracked: UnsafeMutablePointer<UnsafeRawPointer?>) -> Bool
 #endif
 
-private struct Original { let update, dismantle: UnsafeRawPointer?; var size, override: UnsafeRawPointer? }
+private struct Original {
+    let update, dismantle: UnsafeRawPointer?
+    var size, override: UnsafeRawPointer?
+    #if ENCORE_IOS15
+    var fitted = false
+    #endif
+}
 private let lock = NSLock()
 private var originals: [UnsafeRawPointer: Original] = [:]
 
@@ -62,6 +69,7 @@ private func track(_ table: WitnessTable, controller: Bool, fitted: Bool = false
     var measured: UnsafeRawPointer?
     if !controller, representableOverride(table, &size, &measured, &replacement) {
         (saved.size, saved.override) = (measured, table[size])
+        saved.fitted = fitted
         table[size] = replacement
     }
     #endif
@@ -137,8 +145,10 @@ extension UIViewRepresentable {
         guard let original = original(table) else { return }
         #if ENCORE_IOS15
         if let size = original.size {
+            let fitted = original.fitted
             LastUpdate.of(uiView, table).measure = { [weak uiView] proposal in
                 guard let uiView else { return nil }
+                if fitted { return encoreSize(proposal, uiView: uiView, context: context) }
                 setTarget(size)
                 return originalSize(proposal, uiView: uiView, context: context)
             }
@@ -152,6 +162,11 @@ extension UIViewRepresentable {
             encoreUpdate(uiView, context: context)
             resize(uiView)
         }
+        #if ENCORE_IOS15
+        if ComposerList.enabled, let field = uiView as? UITextView, !field.isFirstResponder {
+            ComposerList.probes.object(forKey: field)?.requestSample()
+        }
+        #endif
     }
 
     @_silgen_name("encoreOriginalViewDismantle")

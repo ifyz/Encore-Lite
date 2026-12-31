@@ -63,8 +63,20 @@ public struct ScrollPhaseChangeContext {
 // A passive background probe observes only scroll geometry. It never replaces
 // the scroll view's delegate or takes part in hit testing.
 final class ScrollProbe: UIView {
-    weak var scroll: UIScrollView?
+    weak var scroll: UIScrollView? {
+        didSet {
+            #if ENCORE_IOS15
+            sidebarActive = false
+            pendingSidebarHost = nil
+            #endif
+        }
+    }
     var handle: ((UIScrollView) -> Void)?
+    #if ENCORE_IOS15
+    var tracksPhase = false
+    var sidebarActive = false
+    weak var pendingSidebarHost: UIView?
+    #endif
     private var observations: [NSKeyValueObservation] = []
     private var pending = false
     private var retry: DispatchWorkItem?
@@ -87,6 +99,11 @@ final class ScrollProbe: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        #if ENCORE_IOS15
+        if ComposerList.enabled, let list = scroll as? UITableView, bounds.width < list.bounds.width {
+            visibilityChanged = true
+        }
+        #endif
         requestSample()
     }
 
@@ -152,9 +169,19 @@ final class ScrollProbe: UIView {
             guard !view.isHidden, view !== self else { return }
             let drawn = visible && view.alpha > 0
             if let candidate = view as? UIScrollView, !(candidate is UITextView) {
-                let intersection = region.intersection(candidate.convert(candidate.bounds, to: nil))
+                let frame = candidate.convert(candidate.bounds, to: nil)
+                let intersection = region.intersection(frame)
                 let area = intersection.width * intersection.height
-                if area > 0 && (drawn == bestVisible ? area > bestArea : drawn) {
+                var wins = drawn == bestVisible ? area > bestArea : drawn
+                #if ENCORE_IOS15
+                if ComposerList.enabled, drawn, bestVisible, area == bestArea, let list = best as? UITableView,
+                   let host, candidate.superview === host, candidate.isUserInteractionEnabled,
+                   ComposerScroll.matches(region, overlay: frame, list: list.convert(list.bounds, to: nil)),
+                   ComposerList.host(of: list) === host {
+                    wins = true
+                }
+                #endif
+                if area > 0 && wins {
                     bestArea = area
                     bestVisible = drawn
                     best = candidate
@@ -180,6 +207,17 @@ final class ScrollProbe: UIView {
             parent = view.superview
         }
         provisional = best != nil && !bestVisible
+        #if ENCORE_IOS15
+        if ComposerList.enabled, let host, let list = best as? UITableView,
+           ComposerScroll.inset(region, in: list.convert(list.bounds, to: nil)),
+           ComposerList.host(of: list) === host {
+            if list.superview?.superview?.isUserInteractionEnabled == false {
+                best = nil
+            } else {
+                provisional = true
+            }
+        }
+        #endif
         guard let best else {
             observations.removeAll()
             scroll = nil
@@ -198,6 +236,11 @@ final class ScrollProbe: UIView {
         // that won the sibling search. An enclosing scroll always owns its
         // probe, regardless of its ancestors' opacity.
         guard let host else { return }
+        #if ENCORE_IOS15
+        if tracksPhase, let observation = ComposerList.watchSidebar(self, in: host, panel: best) {
+            observations.append(observation)
+        }
+        #endif
         var current: UIView? = best
         while let node = current, node !== host {
             observations.append(node.observe(\.alpha) { [weak self] _, _ in
@@ -240,8 +283,15 @@ struct GeometryProbe<Value: Equatable>: UIViewRepresentable {
     }
     func updateUIView(_ view: ScrollProbe, context: Context) {
         let state = context.coordinator
+        #if ENCORE_IOS15
+        view.tracksPhase = ComposerList.enabled && Value.self == ScrollPhase.self
+        #endif
         view.handle = { [weak view] scroll in
+            #if ENCORE_IOS15
+            let value = (view?.sidebarActive == true ? ScrollPhase.interacting as? Value : nil) ?? transform(scroll)
+            #else
             let value = transform(scroll)
+            #endif
             let old = state.source === scroll ? state.previous : nil
             state.source = scroll
             state.previous = .some(value)

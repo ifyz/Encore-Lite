@@ -12,6 +12,8 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import <string.h>
+#include "ChatGPT1571.h"
+#include "HostingPasses.h"
 
 // A window can become visible before its scene is listed in connectedScenes.
 // Track these weakly so a detached host never keeps its controller alive.
@@ -46,23 +48,15 @@ static void nudgeAll(void) {
     }
 }
 
-// The graph bridge calls this on the main thread. Keep at most one pending
-// traversal per delay, even if many readers change on successive run loops.
-// A new change still gets a prompt pass while older retries are outstanding.
-static void schedulePass(unsigned slot, int milliseconds) {
-    static unsigned pending;
-    unsigned bit = 1u << slot;
-    if (pending & bit) return;
-    pending |= bit;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, milliseconds * NSEC_PER_MSEC),
-                   dispatch_get_main_queue(), ^{
-        pending &= ~bit;
-        nudgeAll();
+__attribute__((visibility("hidden"))) bool encoreUsesTrackedRefresh(void) {
+    static dispatch_once_t once;
+    static bool tracked;
+    dispatch_once(&once, ^{
+        tracked = isChatGPT1571();
     });
+    return tracked;
 }
 
 void encoreNudgeHostingViews(void) {
-    static const int delays[] = {0, 80, 160, 320, 640};
-    for (unsigned slot = 0; slot < sizeof(delays) / sizeof(delays[0]); ++slot)
-        schedulePass(slot, delays[slot]);
+    scheduleHostingPasses(encoreUsesTrackedRefresh(), nudgeAll);
 }

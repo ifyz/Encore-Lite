@@ -15,6 +15,13 @@ public struct ScrollBounceBehavior: Sendable {
 private struct BounceProbe: UIViewRepresentable {
     let behavior: ScrollBounceBehavior
     let axes: Axis.Set
+    #if ENCORE_IOS15
+    func makeCoordinator() -> ComposerList? { ComposerList.enabled ? ComposerList() : nil }
+    static func dismantleUIView(_ view: ScrollProbe, coordinator: ComposerList?) {
+        view.handle = nil
+        coordinator?.restore()
+    }
+    #endif
     func makeUIView(context: Context) -> ScrollProbe {
         let view = ScrollProbe()
         view.isSetting = true
@@ -22,7 +29,14 @@ private struct BounceProbe: UIViewRepresentable {
         return view
     }
     func updateUIView(_ view: ScrollProbe, context: Context) {
+        #if ENCORE_IOS15
+        let clip = context.coordinator
+        clip?.probe = view
+        #endif
         view.handle = { scroll in
+            #if ENCORE_IOS15
+            clip?.update(scroll)
+            #endif
             guard behavior.kind > 0 else { return }
             let always = behavior.kind == 1
             if axes.contains(.vertical), scroll.alwaysBounceVertical != always { scroll.alwaysBounceVertical = always }

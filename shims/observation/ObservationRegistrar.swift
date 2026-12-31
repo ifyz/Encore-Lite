@@ -4,6 +4,16 @@ import Dispatch
 @_silgen_name("encoreWindowChange") private func windowChange()
 @_silgen_name("encoreViewReader") private func viewReader() -> UInt64
 @_silgen_name("encoreRefreshReader") private func refreshReader(_ reader: UInt64)
+#if ENCORE_IOS15
+@_silgen_name("encoreUsesTrackedRefresh") private func usesTrackedRefresh() -> Bool
+#endif
+
+private func requestWindowFallback() {
+  #if ENCORE_IOS15
+  if usesTrackedRefresh() { return }
+  #endif
+  if viewReader() == 0 { windowChange() }
+}
 
 // Diagnostic: with /private/var/tmp/encore-log-observation present, every observed
 // read and write is appended to /private/var/tmp/encore-observation.txt.
@@ -482,7 +492,7 @@ public struct ObservationRegistrar: Sendable {
     observationLog("write \(Subject.self).\(Member.self) \(keyPath) views=\(views?.count ?? 0) main=\(pthread_main_np())")
     if let views {
       scheduleReaders(ReaderChange(source: extent.source, key: keyPath), views)
-      if viewReader() == 0 { windowChange() }
+      requestWindowFallback()
     }
     #else
     context.didSet(subject, keyPath: keyPath)
