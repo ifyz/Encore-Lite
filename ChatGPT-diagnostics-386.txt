@@ -1,0 +1,796 @@
+ChatGPT crash diagnostics for Encore Lite issue #386
+
+ChatGPT 1.2026.342 (48893747825) on iPhone14,3, iOS 15.7.1 (19H117)
+All dates and times below are device local, UTC+08:00.
+
+The log export was made on 0.6.12. Earlier report versions below are based on package history and image UUIDs. The main-thread names and image-relative offsets are derived from the stored numeric frames. The captures establish nested keyboard activity. The precise left-swipe and Dot crash times remain unknown.
+
+============================================================================
+
+Main process watchdog reports
+
+Time (UTC+08:00)         Release    PID    Event          Threads  Main frames
+2026-12-31 12:35:27.60   0.6.8     59184  process-exit    19      127
+2027-01-01 00:32:17.41   0.6.9     20807  process-exit    22      125
+2027-01-01 00:33:36.43   0.6.9     20823  scene-create    22      107
+2027-01-01 00:35:10.29   0.6.9     20840  process-exit    24      124
+
+============================================================================
+
+Encore Lite 0.6.9    ChatGPT PID 20823    2027-01-01 00:33:36.43 +0800
+
+Source file
+stacks+ChatGPT-2027-01-01-003336.ips
+
+Selected original header fields
+"bug_type":"288"
+"timestamp":"2027-01-01 00:33:36.43 +0800"
+"os_version":"iPhone OS 15.7.1 (19H117)"
+
+Selected original body lines
+  "build" : "iPhone OS 15.7.1 (19H117)",
+  "product" : "iPhone14,3",
+  "date" : "2027-01-01 00:33:36.42 +0800",
+  "reason" : "scene-create watchdog transgression: application<com.openai.chat>:20823 exhausted real (wall clock) time allowance of 10.00 seconds\n\nProcessVisibility: Foreground\nProcessState: Running\nWatchdogEvent: scene-create\nWatchdogVisibility: Foreground\nWatchdogCPUStatistics: (\n    \"Elapsed total CPU time (seconds): 13.410 (user 8.070, system 5.340), 22% CPU\",\n    \"Elapsed application CPU time (seconds): 10.211, 17% CPU\"\n)",
+  "exception" : "0x8badf00d",
+  "pid" : 20823,
+
+Decoded reason, complete value
+scene-create watchdog transgression: application<com.openai.chat>:20823 exhausted real (wall clock) time allowance of 10.00 seconds
+
+ProcessVisibility: Foreground
+ProcessState: Running
+WatchdogEvent: scene-create
+WatchdogVisibility: Foreground
+WatchdogCPUStatistics: (
+    "Elapsed total CPU time (seconds): 13.410 (user 8.070, system 5.340), 22% CPU",
+    "Elapsed application CPU time (seconds): 10.211, 17% CPU"
+)
+
+Symbolicated main thread, TID 1422306    107 user frames
+Frame [image index, raw offset]   Image + relative offset   Nearest symbol + displacement
+  0   [2,849052040]   AttributeGraph + 0x34188  __ZN2AG30non_fatal_precondition_failureEPKcz.cold.1 + 1876
+  1   [2,848888380]   AttributeGraph + 0xc23c  __ZN2AG5Graph11UpdateStack9push_slowENS_4data3ptrINS_4NodeEEERS4_bb + 124
+  2   [2,848854636]   AttributeGraph + 0x3e6c  __ZN2AG5Graph11UpdateStack6updateEv + 1376
+  3   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+  4   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+  5   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+  6   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+  7   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+  8   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+  9   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 10   [366,2132440]   EncoreApps16.dylib + 0x2089d8  __wrapHostMethod_block_invoke + 652
+ 11   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 12   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 13   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 14   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 15   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 16   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 17   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 18   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 19   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 20   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 21   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 22   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 23   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 24   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 25   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 26   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 27   [2,46170608]   UIKitCore + 0x4331f0  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2448
+ 28   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 29   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 30   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 31   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 32   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 33   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 34   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 35   [367,15223084]   ChatGPT.framework/ChatGPT + 0xe8492c
+ 36   [366,353536]   EncoreApps16.dylib + 0x56500  merged partial apply forwarder for closure #2 () -> () in (extension in EncoreViews):SwiftUI.UIViewRepresentable.encoreUpdate(_: A.UIViewType, context: SwiftUI.UIViewRepresentableContext<A>) -> () + 68
+ 37   [366,608528]   EncoreApps16.dylib + 0x94910  encoreTrackUpdate + 80
+ 38   [366,136552]   EncoreApps16.dylib + 0x21568  encoreTrackedViewUpdate + 972
+ 39   [2,134522352]   SwiftUI + 0xba5f0  SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762).updateViewProvider(_: A.UIViewType, context: SwiftUI.PlatformViewRepresentableContext<SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762)<A>>) -> () + 552
+ 40   [2,135074560]   SwiftUI + 0x141300  closure #1 () -> () in closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 560
+ 41   [2,135796484]   SwiftUI + 0x1f1704  closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 216
+ 42   [2,134597648]   SwiftUI + 0xccc10  (extension in SwiftUI):SwiftUI.ViewRendererHost.performExternalUpdate(() -> ()) -> () + 204
+ 43   [2,134448484]   SwiftUI + 0xa8564  closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 132
+ 44   [2,134193580]   SwiftUI + 0x6a1ac  closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 3032
+ 45   [2,134417364]   SwiftUI + 0xa0bd4  partial apply forwarder for implicit closure #2 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in implicit closure #1 (A1.Type) -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> + 32
+ 46   [2,848853784]   AttributeGraph + 0x3b18  __ZN2AG5Graph11UpdateStack6updateEv + 524
+ 47   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+ 48   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+ 49   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+ 50   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+ 51   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+ 52   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+ 53   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 54   [366,2132440]   EncoreApps16.dylib + 0x2089d8  __wrapHostMethod_block_invoke + 652
+ 55   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 56   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 57   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 58   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 59   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 60   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 61   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 62   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 63   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 64   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 65   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 66   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 67   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 68   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 69   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 70   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 71   [2,46170508]   UIKitCore + 0x43318c  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2348
+ 72   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 73   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 74   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 75   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 76   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 77   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 78   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 79   [2,43744312]   UIKitCore + 0x1e2c38  -[UIResponder becomeFirstResponder] + 900
+ 80   [2,1913020548]   UIKit + 0xc1084  -[UITextInputUIResponderAccessibility becomeFirstResponder] + 52
+ 81   [2,44419616]   UIKitCore + 0x287a20  -[UIView(Hierarchy) becomeFirstResponder] + 148
+ 82   [2,60309272]   UIKitCore + 0x11aef18  -[UITextView becomeFirstResponder] + 376
+ 83   [367,131170196]   ChatGPT.framework/ChatGPT + 0x7d17f94
+ 84   [367,131170240]   ChatGPT.framework/ChatGPT + 0x7d17fc0
+ 85   [2,138835276]   SwiftUI + 0x4d754c  closure #1 () -> () in SwiftUI.FocusBridge.moveFocus(to: SwiftUI.FocusItem, designatedPlatformResponder: __C.UIView?) -> () + 72
+ 86   [2,134887320]   SwiftUI + 0x113798  reabstraction thunk helper from @escaping @callee_guaranteed () -> () to @escaping @callee_guaranteed () -> (@out ()) + 28
+ 87   [2,133837520]   SwiftUI + 0x132d0  static SwiftUI.Update.end() -> () + 592
+ 88   [2,133776848]   SwiftUI + 0x45d0  static (extension in SwiftUI):__C.NSRunLoop.flushObservers() -> () + 172
+ 89   [2,133776960]   SwiftUI + 0x4640  closure #1 () -> () in closure #1 (__C.CFRunLoopObserverRef?, __C.CFRunLoopActivity, Swift.UnsafeMutableRawPointer?) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () + 40
+ 90   [2,134759744]   SwiftUI + 0xf4540  function signature specialization <Arg[1] = [Constant Propagated Function : closure #1 () -> () in closure #1 (Swift.Optional<__C.CFRunLoopObserverRef>, __C.CFRunLoopActivity, Swift.Optional<Swift.UnsafeMutableRawPointer>) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> ()]> of reabstraction thunk helper from @callee_guaranteed () -> (@error @owned Swift.Error) to @escaping @callee_guaranteed () -> (@out (), @error @owned Swift.Error) + 24
+ 91   [2,789051920]   libswiftObjectiveC.dylib + 0x1a10
+ 92   [2,133776600]   SwiftUI + 0x44d8  closure #1 (__C.CFRunLoopObserverRef?, __C.CFRunLoopActivity, Swift.UnsafeMutableRawPointer?) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () + 64
+ 93   [2,133777320]   SwiftUI + 0x47a8  @objc closure #1 (__C.CFRunLoopObserverRef?, __C.CFRunLoopActivity, Swift.UnsafeMutableRawPointer?) -> () in static (extension in SwiftUI):__C.NSRunLoop.addObserver(() -> ()) -> () + 56
+ 94   [2,3756052]   CoreFoundation + 0x41014  ___CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ + 36
+ 95   [2,3555264]   CoreFoundation + 0xffc0  ___CFRunLoopDoObservers + 592
+ 96   [2,3534972]   CoreFoundation + 0xb07c  ___CFRunLoopRun + 1052
+ 97   [2,3615500]   CoreFoundation + 0x1eb0c  -[__NSCFString appendString:] + 8676
+ 98   [2,474887028]   GraphicsServices + 0x1374
+ 99   [2,47094616]   UIKitCore + 0x514b58  -[UIApplication _run] + 1100
+100   [2,44478616]   UIKitCore + 0x296098  -[UIScrollView _findScrollableAncestorIfNeededWithEvent:] + 592
+101   [2,136118052]   SwiftUI + 0x23ff24  closure #1 (Swift.UnsafeMutablePointer<Swift.UnsafeMutablePointer<Swift.Int8>?>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never + 164
+102   [2,135257608]   SwiftUI + 0x16de08  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never + 252
+103   [2,135131380]   SwiftUI + 0x14f0f4  @objc SwiftUI.(UIKitPagingCell in _8825076C2763A50452A210CBE1FA4AF0).__ivar_destroyer + 144
+104   [368,81984]   ChatGPT.app/ChatGPT + 0x14040
+105   [369,105892]   dyld + 0x19da4
+106   [1,0]   absolute + 0x0
+
+============================================================================
+
+Encore Lite 0.6.9    ChatGPT PID 20807    2027-01-01 00:32:17.41 +0800
+
+Source file
+stacks+ChatGPT-2027-01-01-003217.ips
+
+Selected original header fields
+"bug_type":"288"
+"timestamp":"2027-01-01 00:32:17.41 +0800"
+"os_version":"iPhone OS 15.7.1 (19H117)"
+
+Selected original body lines
+  "build" : "iPhone OS 15.7.1 (19H117)",
+  "product" : "iPhone14,3",
+  "date" : "2027-01-01 00:32:17.40 +0800",
+  "reason" : "[application<com.openai.chat>:20807] failed to terminate gracefully after 5.0s\n\nProcessVisibility: Unknown\nProcessState: Running\nWatchdogEvent: process-exit\nWatchdogVisibility: Background\nWatchdogCPUStatistics: (\n    \"Elapsed total CPU time (seconds): 7.960 (user 4.880, system 3.080), 24% CPU\",\n    \"Elapsed application CPU time (seconds): 5.604, 17% CPU\"\n)",
+  "exception" : "0x8badf00d",
+  "pid" : 20807,
+
+Decoded reason, complete value
+[application<com.openai.chat>:20807] failed to terminate gracefully after 5.0s
+
+ProcessVisibility: Unknown
+ProcessState: Running
+WatchdogEvent: process-exit
+WatchdogVisibility: Background
+WatchdogCPUStatistics: (
+    "Elapsed total CPU time (seconds): 7.960 (user 4.880, system 3.080), 24% CPU",
+    "Elapsed application CPU time (seconds): 5.604, 17% CPU"
+)
+
+Symbolicated main thread, TID 1421638    125 user frames
+Frame [image index, raw offset]   Image + relative offset   Nearest symbol + displacement
+  0   [2,189698184]   libsystem_c.dylib + 0x7088
+  1   [2,189817268]   libsystem_c.dylib + 0x241b4
+  2   [2,189741200]   libsystem_c.dylib + 0x11890
+  3   [2,189707712]   libsystem_c.dylib + 0x95c0
+  4   [2,848971532]   AttributeGraph + 0x2070c  __ZNK2AG5Graph11print_cycleENS_4data3ptrINS_4NodeEEE + 120
+  5   [2,848888380]   AttributeGraph + 0xc23c  __ZN2AG5Graph11UpdateStack9push_slowENS_4data3ptrINS_4NodeEEERS4_bb + 124
+  6   [2,848854636]   AttributeGraph + 0x3e6c  __ZN2AG5Graph11UpdateStack6updateEv + 1376
+  7   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+  8   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+  9   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+ 10   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+ 11   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+ 12   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+ 13   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 14   [384,2132440]   EncoreApps16.dylib + 0x2089d8  __wrapHostMethod_block_invoke + 652
+ 15   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 16   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 17   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 18   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 19   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 20   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 21   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 22   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 23   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 24   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 25   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 26   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 27   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 28   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 29   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 30   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 31   [2,46170608]   UIKitCore + 0x4331f0  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2448
+ 32   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 33   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 34   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 35   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 36   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 37   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 38   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 39   [385,15223084]   ChatGPT.framework/ChatGPT + 0xe8492c
+ 40   [384,353536]   EncoreApps16.dylib + 0x56500  merged partial apply forwarder for closure #2 () -> () in (extension in EncoreViews):SwiftUI.UIViewRepresentable.encoreUpdate(_: A.UIViewType, context: SwiftUI.UIViewRepresentableContext<A>) -> () + 68
+ 41   [384,608528]   EncoreApps16.dylib + 0x94910  encoreTrackUpdate + 80
+ 42   [384,136552]   EncoreApps16.dylib + 0x21568  encoreTrackedViewUpdate + 972
+ 43   [2,134522352]   SwiftUI + 0xba5f0  SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762).updateViewProvider(_: A.UIViewType, context: SwiftUI.PlatformViewRepresentableContext<SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762)<A>>) -> () + 552
+ 44   [2,135074560]   SwiftUI + 0x141300  closure #1 () -> () in closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 560
+ 45   [2,135796484]   SwiftUI + 0x1f1704  closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 216
+ 46   [2,134597648]   SwiftUI + 0xccc10  (extension in SwiftUI):SwiftUI.ViewRendererHost.performExternalUpdate(() -> ()) -> () + 204
+ 47   [2,134448484]   SwiftUI + 0xa8564  closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 132
+ 48   [2,134193580]   SwiftUI + 0x6a1ac  closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 3032
+ 49   [2,134417364]   SwiftUI + 0xa0bd4  partial apply forwarder for implicit closure #2 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in implicit closure #1 (A1.Type) -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> + 32
+ 50   [2,848853784]   AttributeGraph + 0x3b18  __ZN2AG5Graph11UpdateStack6updateEv + 524
+ 51   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+ 52   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+ 53   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+ 54   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+ 55   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+ 56   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+ 57   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 58   [384,2132440]   EncoreApps16.dylib + 0x2089d8  __wrapHostMethod_block_invoke + 652
+ 59   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 60   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 61   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 62   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 63   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 64   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 65   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 66   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 67   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 68   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 69   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 70   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 71   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 72   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 73   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 74   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 75   [2,46170508]   UIKitCore + 0x43318c  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2348
+ 76   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 77   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 78   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 79   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 80   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 81   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 82   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 83   [2,43744312]   UIKitCore + 0x1e2c38  -[UIResponder becomeFirstResponder] + 900
+ 84   [2,1913020548]   UIKit + 0xc1084  -[UITextInputUIResponderAccessibility becomeFirstResponder] + 52
+ 85   [2,44419616]   UIKitCore + 0x287a20  -[UIView(Hierarchy) becomeFirstResponder] + 148
+ 86   [2,60309272]   UIKitCore + 0x11aef18  -[UITextView becomeFirstResponder] + 376
+ 87   [385,131170196]   ChatGPT.framework/ChatGPT + 0x7d17f94
+ 88   [385,131170240]   ChatGPT.framework/ChatGPT + 0x7d17fc0
+ 89   [2,48189724]   UIKitCore + 0x62011c  -[UITextInteractionAssistant(UITextInteractionAssistant_Internal) setFirstResponderIfNecessaryActivatingSelection:] + 188
+ 90   [2,59788216]   UIKitCore + 0x112fbb8  -[UITextSelectionInteraction _checkForRepeatedTap:gestureLocationOut:] + 304
+ 91   [2,59791908]   UIKitCore + 0x1130a24  -[UITextSelectionInteraction _handleMultiTapGesture:] + 1056
+ 92   [2,46767900]   UIKitCore + 0x4c4f1c  -[UIApplication sendAction:to:from:forEvent:] + 100
+ 93   [385,158868516]   ChatGPT.framework/ChatGPT + 0x9782424
+ 94   [2,53289196]   UIKitCore + 0xafd0ec  -[UITextMultiTapRecognizer onStateUpdate:] + 192
+ 95   [2,43724328]   UIKitCore + 0x1dde28  -[UIGestureRecognizerTarget _sendActionWithGestureRecognizer:] + 56
+ 96   [2,43500696]   UIKitCore + 0x1a7498  __UIGestureRecognizerSendTargetActions + 116
+ 97   [2,43276696]   UIKitCore + 0x170998  __UIGestureRecognizerSendActions + 288
+ 98   [2,43509728]   UIKitCore + 0x1a97e0  -[UIGestureRecognizer _updateGestureForActiveEvents] + 612
+ 99   [2,43217844]   UIKitCore + 0x1623b4  __UIGestureEnvironmentUpdate + 2008
+100   [2,43427684]   UIKitCore + 0x195764  -[UIGestureEnvironment _updateForEvent:window:] + 772
+101   [2,43481636]   UIKitCore + 0x1a2a24  -[UIWindow sendEvent:] + 4380
+102   [2,45242116]   UIKitCore + 0x350704  -[UIApplication sendEvent:] + 824
+103   [2,1912435900]   UIKit + 0x324bc  -[UIApplicationAccessibility sendEvent:] + 100
+104   [385,158869496]   ChatGPT.framework/ChatGPT + 0x97827f8
+105   [2,43299616]   UIKitCore + 0x176320  ___dispatchPreprocessedEventFromEventQueue + 7856
+106   [2,43253880]   UIKitCore + 0x16b078  ___processEventQueue + 6616
+107   [2,58266996]   UIKitCore + 0xfbc574  _updateCycleEntry + 176
+108   [2,49995100]   UIKitCore + 0x7d8d5c  __UIUpdateSequenceRun + 84
+109   [2,56839900]   UIKitCore + 0xe5fedc  _schedulerStepScheduledMainSection + 144
+110   [2,56837796]   UIKitCore + 0xe5f6a4  _runloopSourceCallback + 92
+111   [2,4256640]   CoreFoundation + 0xbb380  ___CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28
+112   [2,4325644]   CoreFoundation + 0xcc10c  ___CFRunLoopDoSource0 + 208
+113   [2,3511764]   CoreFoundation + 0x55d4  ___CFRunLoopDoSources0 + 268
+114   [2,3534748]   CoreFoundation + 0xaf9c  ___CFRunLoopRun + 828
+115   [2,3615500]   CoreFoundation + 0x1eb0c  -[__NSCFString appendString:] + 8676
+116   [2,474887028]   GraphicsServices + 0x1374
+117   [2,47094616]   UIKitCore + 0x514b58  -[UIApplication _run] + 1100
+118   [2,44478616]   UIKitCore + 0x296098  -[UIScrollView _findScrollableAncestorIfNeededWithEvent:] + 592
+119   [2,136118052]   SwiftUI + 0x23ff24  closure #1 (Swift.UnsafeMutablePointer<Swift.UnsafeMutablePointer<Swift.Int8>?>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never + 164
+120   [2,135257608]   SwiftUI + 0x16de08  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never + 252
+121   [2,135131380]   SwiftUI + 0x14f0f4  @objc SwiftUI.(UIKitPagingCell in _8825076C2763A50452A210CBE1FA4AF0).__ivar_destroyer + 144
+122   [386,81984]   ChatGPT.app/ChatGPT + 0x14040
+123   [387,105892]   dyld + 0x19da4
+124   [1,0]   absolute + 0x0
+
+============================================================================
+
+Encore Lite 0.6.9    ChatGPT PID 20840    2027-01-01 00:35:10.29 +0800
+
+Source file
+stacks+ChatGPT-2027-01-01-003510.ips
+
+Selected original header fields
+"bug_type":"288"
+"timestamp":"2027-01-01 00:35:10.29 +0800"
+"os_version":"iPhone OS 15.7.1 (19H117)"
+
+Selected original body lines
+  "build" : "iPhone OS 15.7.1 (19H117)",
+  "product" : "iPhone14,3",
+  "date" : "2027-01-01 00:35:10.27 +0800",
+  "reason" : "[application<com.openai.chat>:20840] failed to terminate gracefully after 5.0s\n\nProcessVisibility: Background\nProcessState: Running\nWatchdogEvent: process-exit\nWatchdogVisibility: Background\nWatchdogCPUStatistics: (\n    \"Elapsed total CPU time (seconds): 7.040 (user 4.230, system 2.810), 21% CPU\",\n    \"Elapsed application CPU time (seconds): 5.602, 17% CPU\"\n)",
+  "exception" : "0x8badf00d",
+  "pid" : 20840,
+
+Decoded reason, complete value
+[application<com.openai.chat>:20840] failed to terminate gracefully after 5.0s
+
+ProcessVisibility: Background
+ProcessState: Running
+WatchdogEvent: process-exit
+WatchdogVisibility: Background
+WatchdogCPUStatistics: (
+    "Elapsed total CPU time (seconds): 7.040 (user 4.230, system 2.810), 21% CPU",
+    "Elapsed application CPU time (seconds): 5.602, 17% CPU"
+)
+
+Symbolicated main thread, TID 1422985    124 user frames
+Frame [image index, raw offset]   Image + relative offset   Nearest symbol + displacement
+  0   [2,189817036]   libsystem_c.dylib + 0x240cc
+  1   [2,189741200]   libsystem_c.dylib + 0x11890
+  2   [2,189707712]   libsystem_c.dylib + 0x95c0
+  3   [2,848971532]   AttributeGraph + 0x2070c  __ZNK2AG5Graph11print_cycleENS_4data3ptrINS_4NodeEEE + 120
+  4   [2,848888380]   AttributeGraph + 0xc23c  __ZN2AG5Graph11UpdateStack9push_slowENS_4data3ptrINS_4NodeEEERS4_bb + 124
+  5   [2,848854636]   AttributeGraph + 0x3e6c  __ZN2AG5Graph11UpdateStack6updateEv + 1376
+  6   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+  7   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+  8   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+  9   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+ 10   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+ 11   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+ 12   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 13   [366,2132440]   EncoreApps16.dylib + 0x2089d8  __wrapHostMethod_block_invoke + 652
+ 14   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 15   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 16   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 17   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 18   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 19   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 20   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 21   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 22   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 23   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 24   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 25   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 26   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 27   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 28   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 29   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 30   [2,46170608]   UIKitCore + 0x4331f0  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2448
+ 31   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 32   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 33   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 34   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 35   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 36   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 37   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 38   [367,15223084]   ChatGPT.framework/ChatGPT + 0xe8492c
+ 39   [366,353536]   EncoreApps16.dylib + 0x56500  merged partial apply forwarder for closure #2 () -> () in (extension in EncoreViews):SwiftUI.UIViewRepresentable.encoreUpdate(_: A.UIViewType, context: SwiftUI.UIViewRepresentableContext<A>) -> () + 68
+ 40   [366,608528]   EncoreApps16.dylib + 0x94910  encoreTrackUpdate + 80
+ 41   [366,136552]   EncoreApps16.dylib + 0x21568  encoreTrackedViewUpdate + 972
+ 42   [2,134522352]   SwiftUI + 0xba5f0  SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762).updateViewProvider(_: A.UIViewType, context: SwiftUI.PlatformViewRepresentableContext<SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762)<A>>) -> () + 552
+ 43   [2,135074560]   SwiftUI + 0x141300  closure #1 () -> () in closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 560
+ 44   [2,135796484]   SwiftUI + 0x1f1704  closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 216
+ 45   [2,134597648]   SwiftUI + 0xccc10  (extension in SwiftUI):SwiftUI.ViewRendererHost.performExternalUpdate(() -> ()) -> () + 204
+ 46   [2,134448484]   SwiftUI + 0xa8564  closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 132
+ 47   [2,134193580]   SwiftUI + 0x6a1ac  closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 3032
+ 48   [2,134417364]   SwiftUI + 0xa0bd4  partial apply forwarder for implicit closure #2 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in implicit closure #1 (A1.Type) -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> + 32
+ 49   [2,848853784]   AttributeGraph + 0x3b18  __ZN2AG5Graph11UpdateStack6updateEv + 524
+ 50   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+ 51   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+ 52   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+ 53   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+ 54   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+ 55   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+ 56   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 57   [366,2132440]   EncoreApps16.dylib + 0x2089d8  __wrapHostMethod_block_invoke + 652
+ 58   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 59   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 60   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 61   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 62   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 63   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 64   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 65   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 66   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 67   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 68   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 69   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 70   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 71   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 72   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 73   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 74   [2,46170508]   UIKitCore + 0x43318c  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2348
+ 75   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 76   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 77   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 78   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 79   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 80   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 81   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 82   [2,43744312]   UIKitCore + 0x1e2c38  -[UIResponder becomeFirstResponder] + 900
+ 83   [2,1913020548]   UIKit + 0xc1084  -[UITextInputUIResponderAccessibility becomeFirstResponder] + 52
+ 84   [2,44419616]   UIKitCore + 0x287a20  -[UIView(Hierarchy) becomeFirstResponder] + 148
+ 85   [2,60309272]   UIKitCore + 0x11aef18  -[UITextView becomeFirstResponder] + 376
+ 86   [367,131170196]   ChatGPT.framework/ChatGPT + 0x7d17f94
+ 87   [367,131170240]   ChatGPT.framework/ChatGPT + 0x7d17fc0
+ 88   [2,48189724]   UIKitCore + 0x62011c  -[UITextInteractionAssistant(UITextInteractionAssistant_Internal) setFirstResponderIfNecessaryActivatingSelection:] + 188
+ 89   [2,59788216]   UIKitCore + 0x112fbb8  -[UITextSelectionInteraction _checkForRepeatedTap:gestureLocationOut:] + 304
+ 90   [2,59791908]   UIKitCore + 0x1130a24  -[UITextSelectionInteraction _handleMultiTapGesture:] + 1056
+ 91   [2,46767900]   UIKitCore + 0x4c4f1c  -[UIApplication sendAction:to:from:forEvent:] + 100
+ 92   [367,158868516]   ChatGPT.framework/ChatGPT + 0x9782424
+ 93   [2,53289196]   UIKitCore + 0xafd0ec  -[UITextMultiTapRecognizer onStateUpdate:] + 192
+ 94   [2,43724328]   UIKitCore + 0x1dde28  -[UIGestureRecognizerTarget _sendActionWithGestureRecognizer:] + 56
+ 95   [2,43500696]   UIKitCore + 0x1a7498  __UIGestureRecognizerSendTargetActions + 116
+ 96   [2,43276696]   UIKitCore + 0x170998  __UIGestureRecognizerSendActions + 288
+ 97   [2,43509728]   UIKitCore + 0x1a97e0  -[UIGestureRecognizer _updateGestureForActiveEvents] + 612
+ 98   [2,43217844]   UIKitCore + 0x1623b4  __UIGestureEnvironmentUpdate + 2008
+ 99   [2,43427684]   UIKitCore + 0x195764  -[UIGestureEnvironment _updateForEvent:window:] + 772
+100   [2,43481636]   UIKitCore + 0x1a2a24  -[UIWindow sendEvent:] + 4380
+101   [2,45242116]   UIKitCore + 0x350704  -[UIApplication sendEvent:] + 824
+102   [2,1912435900]   UIKit + 0x324bc  -[UIApplicationAccessibility sendEvent:] + 100
+103   [367,158869496]   ChatGPT.framework/ChatGPT + 0x97827f8
+104   [2,43299616]   UIKitCore + 0x176320  ___dispatchPreprocessedEventFromEventQueue + 7856
+105   [2,43253880]   UIKitCore + 0x16b078  ___processEventQueue + 6616
+106   [2,58266996]   UIKitCore + 0xfbc574  _updateCycleEntry + 176
+107   [2,49995100]   UIKitCore + 0x7d8d5c  __UIUpdateSequenceRun + 84
+108   [2,56839900]   UIKitCore + 0xe5fedc  _schedulerStepScheduledMainSection + 144
+109   [2,56837796]   UIKitCore + 0xe5f6a4  _runloopSourceCallback + 92
+110   [2,4256640]   CoreFoundation + 0xbb380  ___CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28
+111   [2,4325644]   CoreFoundation + 0xcc10c  ___CFRunLoopDoSource0 + 208
+112   [2,3511764]   CoreFoundation + 0x55d4  ___CFRunLoopDoSources0 + 268
+113   [2,3534748]   CoreFoundation + 0xaf9c  ___CFRunLoopRun + 828
+114   [2,3615500]   CoreFoundation + 0x1eb0c  -[__NSCFString appendString:] + 8676
+115   [2,474887028]   GraphicsServices + 0x1374
+116   [2,47094616]   UIKitCore + 0x514b58  -[UIApplication _run] + 1100
+117   [2,44478616]   UIKitCore + 0x296098  -[UIScrollView _findScrollableAncestorIfNeededWithEvent:] + 592
+118   [2,136118052]   SwiftUI + 0x23ff24  closure #1 (Swift.UnsafeMutablePointer<Swift.UnsafeMutablePointer<Swift.Int8>?>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never + 164
+119   [2,135257608]   SwiftUI + 0x16de08  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never + 252
+120   [2,135131380]   SwiftUI + 0x14f0f4  @objc SwiftUI.(UIKitPagingCell in _8825076C2763A50452A210CBE1FA4AF0).__ivar_destroyer + 144
+121   [368,81984]   ChatGPT.app/ChatGPT + 0x14040
+122   [369,105892]   dyld + 0x19da4
+123   [1,0]   absolute + 0x0
+
+============================================================================
+
+Encore Lite 0.6.8    ChatGPT PID 59184    2026-12-31 12:35:27.60 +0800
+
+Source file
+stacks+ChatGPT-2026-12-31-123527.ips
+
+Selected original header fields
+"bug_type":"288"
+"timestamp":"2026-12-31 12:35:27.60 +0800"
+"os_version":"iPhone OS 15.7.1 (19H117)"
+
+Selected original body lines
+  "build" : "iPhone OS 15.7.1 (19H117)",
+  "product" : "iPhone14,3",
+  "date" : "2026-12-31 12:35:27.58 +0800",
+  "reason" : "[application<com.openai.chat>:59184] failed to terminate gracefully after 5.0s\n\nProcessVisibility: Unknown\nProcessState: Running\nWatchdogEvent: process-exit\nWatchdogVisibility: Background\nWatchdogCPUStatistics: (\n    \"Elapsed total CPU time (seconds): 7.640 (user 4.440, system 3.200), 24% CPU\",\n    \"Elapsed application CPU time (seconds): 5.280, 17% CPU\"\n)",
+  "exception" : "0x8badf00d",
+  "pid" : 59184,
+
+Decoded reason, complete value
+[application<com.openai.chat>:59184] failed to terminate gracefully after 5.0s
+
+ProcessVisibility: Unknown
+ProcessState: Running
+WatchdogEvent: process-exit
+WatchdogVisibility: Background
+WatchdogCPUStatistics: (
+    "Elapsed total CPU time (seconds): 7.640 (user 4.440, system 3.200), 24% CPU",
+    "Elapsed application CPU time (seconds): 5.280, 17% CPU"
+)
+
+Symbolicated main thread, TID 938822    127 user frames
+Frame [image index, raw offset]   Image + relative offset   Nearest symbol + displacement
+  0   [2,939443480]   libsystem_kernel.dylib + 0x3518
+  1   [2,189705316]   libsystem_c.dylib + 0x8c64
+  2   [2,189709196]   libsystem_c.dylib + 0x9b8c
+  3   [2,189817284]   libsystem_c.dylib + 0x241c4
+  4   [2,189741200]   libsystem_c.dylib + 0x11890
+  5   [2,189707712]   libsystem_c.dylib + 0x95c0
+  6   [2,848971532]   AttributeGraph + 0x2070c  __ZNK2AG5Graph11print_cycleENS_4data3ptrINS_4NodeEEE + 120
+  7   [2,848888380]   AttributeGraph + 0xc23c  __ZN2AG5Graph11UpdateStack9push_slowENS_4data3ptrINS_4NodeEEERS4_bb + 124
+  8   [2,848854636]   AttributeGraph + 0x3e6c  __ZN2AG5Graph11UpdateStack6updateEv + 1376
+  9   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+ 10   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+ 11   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+ 12   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+ 13   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+ 14   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+ 15   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 16   [467,2118244]   EncoreApps16.dylib + 0x205264  __wrapHostMethod_block_invoke + 652
+ 17   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 18   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 19   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 20   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 21   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 22   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 23   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 24   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 25   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 26   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 27   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 28   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 29   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 30   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 31   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 32   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 33   [2,46170608]   UIKitCore + 0x4331f0  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2448
+ 34   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 35   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 36   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 37   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 38   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 39   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 40   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 41   [468,15223084]   ChatGPT.framework/ChatGPT + 0xe8492c
+ 42   [467,350384]   EncoreApps16.dylib + 0x558b0  merged partial apply forwarder for closure #2 () -> () in (extension in EncoreViews):SwiftUI.UIViewRepresentable.encoreUpdate(_: A.UIViewType, context: SwiftUI.UIViewRepresentableContext<A>) -> () + 68
+ 43   [467,604420]   EncoreApps16.dylib + 0x93904  encoreTrackUpdate + 80
+ 44   [467,135548]   EncoreApps16.dylib + 0x2117c  encoreTrackedViewUpdate + 972
+ 45   [2,134522352]   SwiftUI + 0xba5f0  SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762).updateViewProvider(_: A.UIViewType, context: SwiftUI.PlatformViewRepresentableContext<SwiftUI.(PlatformViewRepresentableAdaptor in _19642D833A8FE469B137699ED1426762)<A>>) -> () + 552
+ 46   [2,135074560]   SwiftUI + 0x141300  closure #1 () -> () in closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 560
+ 47   [2,135796484]   SwiftUI + 0x1f1704  closure #1 () -> () in closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 216
+ 48   [2,134597648]   SwiftUI + 0xccc10  (extension in SwiftUI):SwiftUI.ViewRendererHost.performExternalUpdate(() -> ()) -> () + 204
+ 49   [2,134448484]   SwiftUI + 0xa8564  closure #4 () -> () in closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 132
+ 50   [2,134193580]   SwiftUI + 0x6a1ac  closure #1 () -> () in SwiftUI.(PlatformViewChild in _A513612C07DFA438E70B9FA90719B40D).updateValue() -> () + 3032
+ 51   [2,134417364]   SwiftUI + 0xa0bd4  partial apply forwarder for implicit closure #2 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in implicit closure #1 (A1.Type) -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift.UnsafePointer<A1>) -> AttributeGraph.Attribute<A> in AttributeGraph.Attribute.init<A where A == A1.Value, A1: AttributeGraph.StatefulRule>(A1) -> AttributeGraph.Attribute<A> + 32
+ 52   [2,848853784]   AttributeGraph + 0x3b18  __ZN2AG5Graph11UpdateStack6updateEv + 524
+ 53   [2,848852232]   AttributeGraph + 0x3508  __ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj + 396
+ 54   [2,848847640]   AttributeGraph + 0x2318  __ZN2AG8Subgraph6updateEj + 876
+ 55   [2,133857572]   SwiftUI + 0x18124  SwiftUI.GraphHost.flushTransactions() -> () + 428
+ 56   [2,133850024]   SwiftUI + 0x163a8  closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 484
+ 57   [2,134669888]   SwiftUI + 0xde640  (extension in SwiftUI):SwiftUI.ViewRendererHost.render(interval: Swift.Double, updateDisplayList: Swift.Bool) -> () + 388
+ 58   [2,133929552]   SwiftUI + 0x29a50  SwiftUI._UIHostingView.layoutSubviews() -> () + 256
+ 59   [2,133945520]   SwiftUI + 0x2d8b0  @objc SwiftUI._UIHostingView.layoutSubviews() -> () + 28
+ 60   [467,2118244]   EncoreApps16.dylib + 0x205264  __wrapHostMethod_block_invoke + 652
+ 61   [2,43389316]   UIKitCore + 0x18c184  -[UIView(CALayerDelegate) layoutSublayersOfLayer:] + 2592
+ 62   [2,67999740]   QuartzCore + 0x407fc  __ZN2CA5Layer16layout_if_neededEPNS_11TransactionE + 532
+ 63   [2,43798368]   UIKitCore + 0x1eff60  -[UIView(Hierarchy) layoutBelowIfNeeded] + 584
+ 64   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 65   [2,44670644]   UIKitCore + 0x2c4eb4  ___48-[UIInputWindowController keyboardMoveWithInfo:]_block_invoke + 1200
+ 66   [2,44632992]   UIKitCore + 0x2bbba0  -[UIWindowScene _enumerateWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:stopped:withBlock:] + 288
+ 67   [2,44905744]   UIKitCore + 0x2fe510  +[UIScene _enumerateAllWindowsIncludingInternalWindows:onlyVisibleWindows:asCopy:withBlock:] + 316
+ 68   [2,42960280]   UIKitCore + 0x123598  -[UIInputWindowController keyboardMoveWithInfo:] + 296
+ 69   [2,46338752]   UIKitCore + 0x45c2c0  -[UIInputWindowController performWithSafeTransitionFrames:] + 268
+ 70   [2,55658100]   UIKitCore + 0xd3f674  ___77-[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:]_block_invoke.1015 + 512
+ 71   [2,46368864]   UIKitCore + 0x463860  +[UIView(UIViewAnimationWithBlocksPrivate) _modifyAnimationsWithPreferredFrameRateRange:updateReason:animations:] + 176
+ 72   [2,43360392]   UIKitCore + 0x185088  +[UIView _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:] + 644
+ 73   [2,47585212]   UIKitCore + 0x58c7bc  -[UIInputViewAnimationStyle launchAnimation:afterStarted:completion:forHost:fromCurrentPosition:] + 252
+ 74   [2,46630440]   UIKitCore + 0x4a3628  -[UIInputWindowController moveFromPlacement:toPlacement:starting:completion:] + 2240
+ 75   [2,46776264]   UIKitCore + 0x4c6fc8  -[UIInputWindowController setInputViewSet:] + 1808
+ 76   [2,46319504]   UIKitCore + 0x457790  -[UIInputWindowController performOperations:withAnimationStyle:] + 60
+ 77   [2,46170508]   UIKitCore + 0x43318c  -[UIKeyboardSceneDelegate setKeyWindowSceneInputViews:animationStyle:] + 2348
+ 78   [2,46799412]   UIKitCore + 0x4cca34  -[UIKeyboardSceneDelegate setInputViews:animationStyle:] + 256
+ 79   [2,43993912]   UIKitCore + 0x21fb38  -[UIKeyboardSceneDelegate setInputViews:animated:] + 100
+ 80   [2,44779064]   UIKitCore + 0x2df638  -[UIKeyboardSceneDelegate setInputViews:] + 80
+ 81   [2,52904140]   UIKitCore + 0xa9f0cc  ___71-[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:]_block_invoke.713 + 40
+ 82   [2,44980656]   UIKitCore + 0x3109b0  -[UIKeyboardSceneDelegate _reloadInputViewsForKeyWindowSceneResponder:] + 3936
+ 83   [2,43720092]   UIKitCore + 0x1dcd9c  -[UIKeyboardSceneDelegate _reloadInputViewsForResponder:] + 164
+ 84   [2,44357088]   UIKitCore + 0x2785e0  -[UIResponder(UIResponderInputViewAdditions) reloadInputViews] + 132
+ 85   [2,43744312]   UIKitCore + 0x1e2c38  -[UIResponder becomeFirstResponder] + 900
+ 86   [2,1913020548]   UIKit + 0xc1084  -[UITextInputUIResponderAccessibility becomeFirstResponder] + 52
+ 87   [2,44419616]   UIKitCore + 0x287a20  -[UIView(Hierarchy) becomeFirstResponder] + 148
+ 88   [2,60309272]   UIKitCore + 0x11aef18  -[UITextView becomeFirstResponder] + 376
+ 89   [468,131170196]   ChatGPT.framework/ChatGPT + 0x7d17f94
+ 90   [468,131170240]   ChatGPT.framework/ChatGPT + 0x7d17fc0
+ 91   [2,48189724]   UIKitCore + 0x62011c  -[UITextInteractionAssistant(UITextInteractionAssistant_Internal) setFirstResponderIfNecessaryActivatingSelection:] + 188
+ 92   [2,59788216]   UIKitCore + 0x112fbb8  -[UITextSelectionInteraction _checkForRepeatedTap:gestureLocationOut:] + 304
+ 93   [2,59791908]   UIKitCore + 0x1130a24  -[UITextSelectionInteraction _handleMultiTapGesture:] + 1056
+ 94   [2,46767900]   UIKitCore + 0x4c4f1c  -[UIApplication sendAction:to:from:forEvent:] + 100
+ 95   [468,158868516]   ChatGPT.framework/ChatGPT + 0x9782424
+ 96   [2,53289196]   UIKitCore + 0xafd0ec  -[UITextMultiTapRecognizer onStateUpdate:] + 192
+ 97   [2,43724328]   UIKitCore + 0x1dde28  -[UIGestureRecognizerTarget _sendActionWithGestureRecognizer:] + 56
+ 98   [2,43500696]   UIKitCore + 0x1a7498  __UIGestureRecognizerSendTargetActions + 116
+ 99   [2,43276696]   UIKitCore + 0x170998  __UIGestureRecognizerSendActions + 288
+100   [2,43509728]   UIKitCore + 0x1a97e0  -[UIGestureRecognizer _updateGestureForActiveEvents] + 612
+101   [2,43217844]   UIKitCore + 0x1623b4  __UIGestureEnvironmentUpdate + 2008
+102   [2,43427684]   UIKitCore + 0x195764  -[UIGestureEnvironment _updateForEvent:window:] + 772
+103   [2,43481636]   UIKitCore + 0x1a2a24  -[UIWindow sendEvent:] + 4380
+104   [2,45242116]   UIKitCore + 0x350704  -[UIApplication sendEvent:] + 824
+105   [2,1912435900]   UIKit + 0x324bc  -[UIApplicationAccessibility sendEvent:] + 100
+106   [468,158869496]   ChatGPT.framework/ChatGPT + 0x97827f8
+107   [2,43299616]   UIKitCore + 0x176320  ___dispatchPreprocessedEventFromEventQueue + 7856
+108   [2,43253880]   UIKitCore + 0x16b078  ___processEventQueue + 6616
+109   [2,58266996]   UIKitCore + 0xfbc574  _updateCycleEntry + 176
+110   [2,49995100]   UIKitCore + 0x7d8d5c  __UIUpdateSequenceRun + 84
+111   [2,56839900]   UIKitCore + 0xe5fedc  _schedulerStepScheduledMainSection + 144
+112   [2,56837796]   UIKitCore + 0xe5f6a4  _runloopSourceCallback + 92
+113   [2,4256640]   CoreFoundation + 0xbb380  ___CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28
+114   [2,4325644]   CoreFoundation + 0xcc10c  ___CFRunLoopDoSource0 + 208
+115   [2,3511764]   CoreFoundation + 0x55d4  ___CFRunLoopDoSources0 + 268
+116   [2,3534748]   CoreFoundation + 0xaf9c  ___CFRunLoopRun + 828
+117   [2,3615500]   CoreFoundation + 0x1eb0c  -[__NSCFString appendString:] + 8676
+118   [2,474887028]   GraphicsServices + 0x1374
+119   [2,47094616]   UIKitCore + 0x514b58  -[UIApplication _run] + 1100
+120   [2,44478616]   UIKitCore + 0x296098  -[UIScrollView _findScrollableAncestorIfNeededWithEvent:] + 592
+121   [2,136118052]   SwiftUI + 0x23ff24  closure #1 (Swift.UnsafeMutablePointer<Swift.UnsafeMutablePointer<Swift.Int8>?>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E831FCA491)(Swift.AnyObject.Type) -> Swift.Never + 164
+122   [2,135257608]   SwiftUI + 0x16de08  SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never + 252
+123   [2,135131380]   SwiftUI + 0x14f0f4  @objc SwiftUI.(UIKitPagingCell in _8825076C2763A50452A210CBE1FA4AF0).__ivar_destroyer + 144
+124   [469,81984]   ChatGPT.app/ChatGPT + 0x14040
+125   [470,105892]   dyld + 0x19da4
+126   [1,0]   absolute + 0x0
+
+============================================================================
+
+Encore Lite 0.6.8    December 31, 2026    ChatGPT PID 57773
+Launch capture, selected messages as retained, grouped by process
+
+[ChatGPT]
+encore: cannot resolve type name SwiftUI+0xf4caf0 (len 16): unknown error
+Fatal access conflict detected.
+
+[SpringBoard]
+[application<com.openai.chat>:57773] Process exited: <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:signal(2) code:SIGABRT(6)>>.
+[com.openai.chat] com.openai.chat application state changed to Terminated
+
+[ReportCrash]
+ASI found [libsystem_c.dylib] (safe) 'abort() called'
+Formulating fatal 309 report for corpse[57773] ChatGPT
+client log create type 309 result FAILED: Log limit exceeded
+Sending event: com.apple.stability.crash {"bundleID":"com.openai.chat","bundleVersion":"48893747825","exceptionCodes":"0x0000000000000000, 0x0000000000000000(\n    0,\n    0\n)EXC_CRASHSIGABRT","incidentID":"<id>","logwritten":0,"process":"ChatGPT","terminationReasonNamespace":"<none>"}
+
+[osanalyticshelper]
+Report of type '309(<private>)' not saved because the limit of 25 logs has been reached
+helper unable to create log: Log limit exceeded
+xpc log creation type 309 result FAILED: Log limit exceeded
+
+============================================================================
+
+Encore Lite 0.6.8    December 31, 2026    ChatGPT PID 58050
+Launch capture, selected messages as retained, grouped by process
+
+[ChatGPT]
+encore: cannot resolve type name SwiftUI+0xf4caf0 (len 16): unknown error
+Fatal access conflict detected.
+
+[SpringBoard]
+[application<com.openai.chat>:58050] Process exited: <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:signal(2) code:SIGABRT(6)>>.
+[com.openai.chat] com.openai.chat application state changed to Terminated
+
+[ReportCrash]
+ASI found [libsystem_c.dylib] (safe) 'abort() called'
+Formulating fatal 309 report for corpse[58050] ChatGPT
+client log create type 309 result FAILED: Log limit exceeded
+Sending event: com.apple.stability.crash {"bundleID":"com.openai.chat","bundleVersion":"48893747825","exceptionCodes":"0x0000000000000000, 0x0000000000000000(\n    0,\n    0\n)EXC_CRASHSIGABRT","incidentID":"<id>","logwritten":0,"process":"ChatGPT","terminationReasonNamespace":"<none>"}
+
+[osanalyticshelper]
+Report of type '309(<private>)' not saved because the limit of 25 logs has been reached
+helper unable to create log: Log limit exceeded
+xpc log creation type 309 result FAILED: Log limit exceeded
+
+============================================================================
+
+Encore Lite 0.6.8    Widgets-2026-12-31-111030.ips
+Selected original JSON lines from the extension
+
+  "procLaunch" : "2026-12-31 11:10:30.5818 +0800",
+  "procRole" : "Background",
+  "captureTime" : "2026-12-31 11:10:30.5927 +0800",
+  "pid" : 55278,
+  "procName" : "Widgets",
+  "bundleInfo" : {"CFBundleShortVersionString":"1.2026.342","CFBundleVersion":"48893747825","CFBundleIdentifier":"com.openai.chat.Widgets"},
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"code":1,"flags":518,"namespace":"DYLD","indicator":"Library missing","details":["(terminated at launch; ignore backtrace)"],"reasons":["Library not loaded: '\/System\/Library\/Frameworks\/AppIntents.framework\/AppIntents'","Referenced from: '\/Volumes\/VOLUME\/*\/ChatGPT.app\/PlugIns\/Widgets.appex\/Widgets'","Reason: tried: '\/System\/Library\/Frameworks\/AppIntents.framework\/AppIntents' (no such file)"]},
+  "faultingThread" : 0,
+
+Decoded DYLD reasons
+Library not loaded: '/System/Library/Frameworks/AppIntents.framework/AppIntents'
+Referenced from: '/Volumes/VOLUME/*/ChatGPT.app/PlugIns/Widgets.appex/Widgets'
+Reason: tried: '/System/Library/Frameworks/AppIntents.framework/AppIntents' (no such file)
+
+Symbols as recorded in the faulting thread
+__abort_with_payload
+abort_with_payload_wrapper_internal
+abort_with_payload
+dyld4::halt(char const*)
+dyld4::prepare(dyld4::APIs&, dyld3::MachOAnalyzer const*)
+start
+
+============================================================================
+
+Encore Lite 0.6.8    Widgets-2026-12-31-111033.ips
+Selected original JSON lines from the extension
+
+  "procLaunch" : "2026-12-31 11:10:33.7654 +0800",
+  "procRole" : "Background",
+  "captureTime" : "2026-12-31 11:10:33.7739 +0800",
+  "pid" : 55282,
+  "procName" : "Widgets",
+  "bundleInfo" : {"CFBundleShortVersionString":"1.2026.342","CFBundleVersion":"48893747825","CFBundleIdentifier":"com.openai.chat.Widgets"},
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"code":1,"flags":518,"namespace":"DYLD","indicator":"Library missing","details":["(terminated at launch; ignore backtrace)"],"reasons":["Library not loaded: '\/System\/Library\/Frameworks\/AppIntents.framework\/AppIntents'","Referenced from: '\/Volumes\/VOLUME\/*\/ChatGPT.app\/PlugIns\/Widgets.appex\/Widgets'","Reason: tried: '\/System\/Library\/Frameworks\/AppIntents.framework\/AppIntents' (no such file)"]},
+  "faultingThread" : 0,
+
+Decoded DYLD reasons
+Library not loaded: '/System/Library/Frameworks/AppIntents.framework/AppIntents'
+Referenced from: '/Volumes/VOLUME/*/ChatGPT.app/PlugIns/Widgets.appex/Widgets'
+Reason: tried: '/System/Library/Frameworks/AppIntents.framework/AppIntents' (no such file)
+
+Symbols as recorded in the faulting thread
+__abort_with_payload
+abort_with_payload_wrapper_internal
+abort_with_payload
+dyld4::halt(char const*)
+dyld4::prepare(dyld4::APIs&, dyld3::MachOAnalyzer const*)
+start
+
+============================================================================
+
+Device package history, selected original lines (UTC+08:00)
+
+Start-Date: 2026-12-31  10:38:03
+Upgrade: dev.px86.encore-lite:iphoneos-arm64e (0.6.7, 0.6.8)
+End-Date: 2026-12-31  10:38:06
+
+Start-Date: 2027-01-01  00:16:18
+Upgrade: dev.px86.encore-lite:iphoneos-arm64e (0.6.8, 0.6.9)
+End-Date: 2027-01-01  00:16:21
+
+Start-Date: 2027-01-01  01:33:14
+Upgrade: dev.px86.encore-lite:iphoneos-arm64e (0.6.9, 0.6.10)
+End-Date: 2027-01-01  01:33:18
+
+Start-Date: 2027-01-01  15:29:26
+Upgrade: dev.px86.encore-lite:iphoneos-arm64e (0.6.10, 0.6.12)
+End-Date: 2027-01-01  15:29:29
+
+Original Encore Lite export, logs/encore-patch.log
+
+[15:29:35] ChatGPT 48893747825: bringing it up to date
+[15:29:35]   staging kept inputs before signing
+[15:29:41]   3 unchanged programs also need signing
+[15:29:45]   checked signed pages of 17 programs
+[15:29:46]   8 files changed
+
+Official iOS 15 library IDs
+
+dev.px86.encore-lite_0.6.8_iphoneos-arm64e.deb
+Package SHA-256  3b8c4c3923bfe1de797d68c60da1ead17639b8bc90435ee3608b3b31d10b377c
+EncoreApps16.dylib SHA-256  a802bdb72384d4e6b1cfe7be021b0b6dd15970262799b477dcc6bb41bc31d522
+EncoreApps16.dylib LC_UUID  d3b08a58-d86d-3f61-ba30-57554bd9314e
+
+dev.px86.encore-lite_0.6.9_iphoneos-arm64e.deb
+Package SHA-256  755f9ebaa64c1f13ceb139191c9fe5555f929d1155038722307a9c3f42f5c939
+EncoreApps16.dylib SHA-256  ac2c1a34d5ef114d6d9104093c5bea75eac9866f6d1fcba739f72d71e856aa78
+EncoreApps16.dylib LC_UUID  75daa4f4-e83a-3c49-a8a6-842dd4de8ee7
+
+dev.px86.encore-lite_0.6.10_iphoneos-arm64e.deb
+Package SHA-256  d78a7cb9a27ed40349045155b56d7c61d411b28d672dedfb0a1e9fff2770c5b7
+EncoreApps16.dylib SHA-256  872a93e51274e0472bd04f9a86edf9a4805d299bc1884001595b0c6b7404785c
+EncoreApps16.dylib LC_UUID  613a314d-64d4-3dbc-93a5-b6eeb2e2ad14
+
+dev.px86.encore-lite_0.6.12_iphoneos-arm64e.deb
+Package SHA-256  852f62665a6a1f8f345d1735f10773f17edc360c3231dbcfdcb293b5f87afd8d
+EncoreApps16.dylib SHA-256  e8734404b7ab58d79af884730cb9f1d98f37a851f1f1ded30b721eb68241fbce
+EncoreApps16.dylib LC_UUID  ebaec9c2-d9ef-3bf8-b6e1-124cae3e2a78
+
+Package source  https://repo.px86.dev/debs/
+The device reports the 0.6.12 UUID for ChatGPT.app/Frameworks/encore-lite/EncoreApps16.dylib. The SHA-256 in state/apps/com.openai.chat.plist matches the iOS 15 library in the 0.6.12 package.
